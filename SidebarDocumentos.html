@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: Arial, sans-serif; padding: 10px; color: #333; }
+      button { background-color: #4285f4; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-size: 14px; }
+      button:disabled { background-color: #f0f0f0; color: #aaa; cursor: not-allowed; }
+      #status { margin-top: 15px; padding: 10px; border-radius: 4px; display: none; word-wrap: break-word; }
+      .success { border-left: 4px solid #188038; background-color: #e6f4ea; color: #188038; }
+      .error { border-left: 4px solid #d93025; background-color: #fde7e9; color: #d93025; }
+      .info { border-left: 4px solid #1a73e8; background-color: #e8f0fe; color: #1a73e8; }
+    </style>
+  </head>
+  <body>
+    <h3>Gerador de Documentos</h3>
+    <p>Clique no botão para gerar o documento da linha atualmente selecionada na aba 'OPERACOES'.</p>
+    
+    <button id="gerarBtn" onclick="gerarDocumento()">Gerar Documento</button>
+    
+    <div id="status"></div>
+
+    <script>
+      function setLoading(isLoading) {
+        document.getElementById('gerarBtn').disabled = isLoading;
+        const statusDiv = document.getElementById('status');
+        statusDiv.style.display = 'block';
+        if (isLoading) {
+          statusDiv.className = 'info';
+          statusDiv.innerHTML = 'Gerando, por favor aguarde...';
+        }
+      }
+
+      function gerarDocumento() {
+        setLoading(true);
+        // Chama a função do lado do servidor e define o que fazer com o retorno
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFailure)
+          ._server_gerarDocumento();
+      }
+
+      function onSuccess(resultado) {
+        setLoading(false);
+        var statusDiv = document.getElementById('status');
+        if (resultado.success) {
+          statusDiv.className = 'success';
+          statusDiv.innerHTML = '<strong>Sucesso!</strong><br>Documento "' + resultado.fileName + '" gerado.';
+        } else {
+          statusDiv.className = 'error';
+          statusDiv.innerHTML = '<strong>Erro:</strong><br>' + resultado.error;
+        }
+      }
+
+      function onFailure(error) {
+        setLoading(false);
+        var statusDiv = document.getElementById('status');
+        statusDiv.className = 'error';
+        statusDiv.innerHTML = '<strong>Erro Crítico de Comunicação:</strong><br>' + error.message;
+      }
+    </script>
+  </body>
+</html>
